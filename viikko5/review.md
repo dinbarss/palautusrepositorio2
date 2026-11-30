@@ -1,10 +1,2 @@
-What observations Copilot made about your code
-- 
-Were the suggested changes good
--
-How useful did you find the review made by Copilot
--
-Did Copilot notice something that you would have missed yourself? And did it miss something essential?
--
-How did Copilot’s comments feel compared to getting the same feedback from a teammate? What should you take into account when giving feedback when the reviewer is a human?
--
+"Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota."
+Unfortunately I couldn't write the review as of this moment, although I have enough tokens. Somehow this PR review quota got used up.
