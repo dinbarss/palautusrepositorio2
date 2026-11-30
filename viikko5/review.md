@@ -1,0 +1,2 @@
+"Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota."
+Unfortunately I couldn't write the review as of this moment, although I have enough tokens. Somehow this PR review quota got used up.
