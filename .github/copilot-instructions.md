@@ -2,8 +2,8 @@
 
 ## Project layout and commands
 
-- This repository contains independent `uv` projects under `viikko1/`,
-  `viikko2/`, and `viikko3/`. Run commands from the relevant project directory
+- This repository contains independent `uv` projects under `viikko1/` through
+  `viikko6/`. Run commands from the relevant project directory
   using `uv run ...`; there is no root-level runner.
 - Install/sync a project with `uv sync`.
 - Week 1 unit tests:
@@ -26,6 +26,12 @@
   `uv run robot --variable HEADLESS:true src/tests` in headless environments.
   A single test can be run with:
   `uv run robot --variable HEADLESS:true --test "Login With Correct Credentials" src/tests/login.robot`.
+- Week 6 has no lint command:
+  - `viikko6/laskin`: run the Tkinter application with `uv run python src/index.py`.
+  - `viikko6/query-language`: run tests with `uv run pytest`; a focused run is
+    `uv run pytest src/tests/test_parser.py`. Run the example with
+    `uv run python src/index.py`; it fetches NHL player data from the configured
+    URL and prints query results.
 - Python unit tests are executed with `uv run pytest`.
 - No lint configuration or build command is defined.
 
@@ -50,6 +56,14 @@
 - Login Robot suites use `src/tests/resource.robot` and `AppLibrary.py`.
   Tests reset state through `POST /tests/reset`; preserve this setup path and
   keep browser scenarios deterministic.
+- In `viikko6/laskin`, keep arithmetic in `Sovelluslogiikka`; UI behavior in
+  `Kayttoliittyma`; and command execution/undo state in `komennot.py`.
+- In `viikko6/query-language`, keep immutable-style query composition in
+  `QueryBuilder`, where each method returns a new builder and `build()` creates
+  an `All`, `And`, or `Or` matcher. Matcher implementations in `matchers.py`
+  expose `test(player)`, and `Statistics.matches()` passes players to that
+  interface. `parser.py` translates string queries into `QueryBuilder` calls
+  and keeps `and` tighter-binding than `or`.
 - Do not change `viikko4/tdd-ostoskori/src/ostos.py` or
   `viikko4/tdd-ostoskori/src/tuote.py`.
 - Do not edit tests unless the user explicitly asks for test changes.
