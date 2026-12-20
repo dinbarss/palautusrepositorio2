@@ -3,9 +3,17 @@
 ## Project layout and commands
 
 - This repository contains independent `uv` projects under `viikko1/` through
-  `viikko6/`. Run commands from the relevant project directory
+  `viikko7/`. Run commands from the relevant project directory
   using `uv run ...`; there is no root-level runner.
 - Install/sync a project with `uv sync`.
+- `uv` is the project and dependency tool for every project. Do not introduce
+  pip, Poetry, or another environment manager as the project runner.
+- Use existing code and abstractions whenever possible. Do not reimplement
+  game logic, scoring, AI behavior, or other behavior that already exists in
+  the repository. Add or change the smallest relevant surface instead.
+- On macOS, never use port 5000 for an application or test server: port 5000
+  is reserved by AirPlay Receiver. Reuse existing project ports (for example,
+  port 5001 for `viikko3/login`) or choose a non-conflicting alternative.
 - Week 1 unit tests:
 
   ```bash
@@ -32,6 +40,12 @@
     `uv run pytest src/tests/test_parser.py`. Run the example with
     `uv run python src/index.py`; it fetches NHL player data from the configured
     URL and prints query results.
+- Week 7's `kivi-paperi-sakset` project:
+  - It requires Python 3.14 and uses Flask for the browser UI.
+  - From `viikko7/kivi-paperi-sakset/`, sync with `uv sync`.
+  - Run the command-line game with `uv run python src/index.py`.
+  - Run the web UI with `uv run python src/web_index.py` (port 5001).
+  - This project currently has no test suite or lint command.
 - Python unit tests are executed with `uv run pytest`.
 - No lint configuration or build command is defined.
 
@@ -64,6 +78,28 @@
   expose `test(player)`, and `Statistics.matches()` passes players to that
   interface. `parser.py` translates string queries into `QueryBuilder` calls
   and keeps `and` tighter-binding than `or`.
+- In `viikko7/kivi-paperi-sakset`, the game flow is split across
+  `KiviPaperiSakset`, concrete game modes, AI implementations, and `Tuomari`.
+  `src/index.py` asks for a mode and delegates construction to
+  `luo_peli()` in `kps_tehdas.py`.
+- `KiviPaperiSakset.pelaa()` owns the shared round loop, move validation,
+  scoring loop, and quit behavior. `pelaa_kierros()` applies one round through
+  the same game and referee; the Flask routes use it rather than duplicating
+  scoring. Concrete classes implement `_toisen_siirto()`:
+  `KPSPelaajaVsPelaaja` reads input for CLI play or accepts both web moves;
+  `KPSTekoaly` delegates to an injected AI object.
+- The Flask UI is in `src/web_app.py`, with its Jinja template and stylesheet
+  under `src/templates/` and `src/static/`. Browser sessions reference
+  in-memory game instances, so game and AI state lasts while the app process
+  is running.
+- `Tekoaly` is the cyclic basic AI and `TekoalyParannettu` is the memory-based
+  AI. `Tuomari` is the scoring authority for ties and both players' wins.
+- Preserve `k`, `p`, and `s` as the valid move values throughout the project.
+- `kps_parempi_tekoaly.py` contains an older, standalone implementation of the
+  memory-AI game mode. Prefer the existing `KiviPaperiSakset`/`KPSTekoaly`
+  inheritance and factory path over duplicating or extending that standalone
+  loop. If integrating or replacing it, make `luo_peli()` and the shared base
+  class the single construction and game-flow path.
 - Do not change `viikko4/tdd-ostoskori/src/ostos.py` or
   `viikko4/tdd-ostoskori/src/tuote.py`.
 - Do not edit tests unless the user explicitly asks for test changes.
