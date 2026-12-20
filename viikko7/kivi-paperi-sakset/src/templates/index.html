@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="eyebrow">Pieni pelihetki</p>
+        <h1>Kivi, paperi, sakset</h1>
+      </header>
+
+      {% with viestit = get_flashed_messages() %}
+        {% if viestit %}
+          <div class="notice" role="status">
+            {% for viesti in viestit %}
+              <p>{{ viesti }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if peli %}
+        <section class="panel game-panel" aria-labelledby="pelin-otsikko">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Pelimuoto</p>
+              <h2 id="pelin-otsikko">{{ pelimuodot[peli.pelimuoto] }}</h2>
+            </div>
+            <form action="{{ url_for('lopeta_peli') }}" method="post">
+              <button class="button button-secondary" type="submit">Lopeta peli</button>
+            </form>
+          </div>
+
+          <div class="scoreboard" aria-label="Pelitilanne">
+            <div class="score">
+              <span>Pelaaja 1</span>
+              <strong>{{ peli.peli.tuomari.ekan_pisteet }}</strong>
+            </div>
+            <div class="score draws">
+              <span>Tasapelit</span>
+              <strong>{{ peli.peli.tuomari.tasapelit }}</strong>
+            </div>
+            <div class="score">
+              <span>{{ "Pelaaja 2" if peli.pelimuoto == "a" else "Tietokone" }}</span>
+              <strong>{{ peli.peli.tuomari.tokan_pisteet }}</strong>
+            </div>
+          </div>
+
+          {% if peli.kierroksen_tulos %}
+            <div class="round-result" role="status">
+              <strong>{{ peli.kierroksen_tulos }}</strong>
+              <span>
+                Pelaaja 1: {{ siirrot[peli.ekan_siirto] }} ·
+                {{ "Pelaaja 2" if peli.pelimuoto == "a" else "Tietokone" }}:
+                {{ siirrot[peli.tokan_siirto] }}
+              </span>
+            </div>
+          {% endif %}
+
+          <form action="{{ url_for('pelaa_kierros') }}" method="post" class="move-form">
+            <fieldset>
+              <legend>Pelaaja 1 — valitse siirto</legend>
+              <div class="move-options">
+                {% for arvo, nimi in siirrot.items() %}
+                  <label class="move-option">
+                    <input type="radio" name="ekan_siirto" value="{{ arvo }}" required>
+                    <span>{{ nimi }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+
+            {% if peli.pelimuoto == "a" %}
+              <fieldset>
+                <legend>Pelaaja 2 — valitse siirto</legend>
+                <div class="move-options">
+                  {% for arvo, nimi in siirrot.items() %}
+                    <label class="move-option">
+                      <input type="radio" name="tokan_siirto" value="{{ arvo }}" required>
+                      <span>{{ nimi }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endif %}
+
+            <button class="button button-primary" type="submit">Pelaa kierros</button>
+          </form>
+        </section>
+      {% else %}
+        <section class="panel welcome-panel" aria-labelledby="valitse-peli">
+          <p>Valitse pelimuoto ja aloita.</p>
+          <h2 id="valitse-peli">Kenen kanssa pelaat?</h2>
+          <form action="{{ url_for('uusi_peli') }}" method="post" class="mode-list">
+            {% for arvo, nimi in pelimuodot.items() %}
+              <button class="mode-button" type="submit" name="pelimuoto" value="{{ arvo }}">
+                <span>{{ nimi }}</span>
+                <span class="mode-arrow" aria-hidden="true">→</span>
+              </button>
+            {% endfor %}
+          </form>
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
