@@ -120,7 +120,7 @@ def pelaa_kierros():
         voittaja = aktiivinen.peli.voittaja
         if voittaja == "Pelaaja 2" and aktiivinen.pelimuoto != "a":
             voittaja = "Tietokone"
-        aktiivinen.kierroksen_tulos = f"{voittaja} voitti pelin viidellä voitolla!"
+        aktiivinen.kierroksen_tulos = f"{voittaja} voitti pelin!"
     elif pisteet_jalkeen[2] > pisteet_ennen[2]:
         aktiivinen.kierroksen_tulos = "Tasapeli"
     elif pisteet_jalkeen[0] > pisteet_ennen[0]:

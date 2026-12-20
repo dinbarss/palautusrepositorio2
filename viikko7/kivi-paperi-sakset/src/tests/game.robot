@@ -39,3 +39,85 @@ Improved AI Keeps Score Across Rounds
     Should Contain    ${response.text}    Pelaaja 1 voitti kierroksen
     Should Match Regexp    ${response.text}    (?s)<div class="score">\\s*<span>Pelaaja 1</span>\\s*<strong>1</strong>\\s*</div>
     Should Match Regexp    ${response.text}    (?s)<div class="score draws">\\s*<span>Tasapelit</span>\\s*<strong>1</strong>\\s*</div>
+
+Player One Needs Three Wins And A Two Win Lead
+    Start Player Vs Player Game
+    FOR    ${round}    IN RANGE    2
+        Player One Wins Round
+    END
+    Game Should Continue
+    Players Tie
+    Game Should Continue
+    Player Two Wins Round
+    Game Should Continue
+    Player One Wins Round
+    Game Should End With Winner    Pelaaja 1
+
+Three To Two Is Not Enough To End The Game
+    Start Player Vs Player Game
+    FOR    ${round}    IN RANGE    2
+        Player One Wins Round
+    END
+    FOR    ${round}    IN RANGE    2
+        Player Two Wins Round
+    END
+    Player One Wins Round
+    Game Should Continue
+    Player One Wins Round
+    Game Should End With Winner    Pelaaja 1
+
+Five To Four Is Not Enough To End The Game
+    Start Player Vs Player Game
+    FOR    ${round}    IN RANGE    2
+        Player One Wins Round
+    END
+    FOR    ${round}    IN RANGE    2
+        Player Two Wins Round
+    END
+    Player One Wins Round
+    Player Two Wins Round
+    Player One Wins Round
+    Player Two Wins Round
+    Player One Wins Round
+    Game Should Continue
+    Player One Wins Round
+    Game Should End With Winner    Pelaaja 1
+
+Player Two Can Win With Three Wins And A Two Win Lead
+    Start Player Vs Player Game
+    Player One Wins Round
+    FOR    ${round}    IN RANGE    3
+        Player Two Wins Round
+    END
+    Game Should End With Winner    Pelaaja 2
+
+*** Keywords ***
+Start Player Vs Player Game
+    &{mode}=    Create Dictionary    pelimuoto=a
+    POST On Session    game    /uusi-peli    data=${mode}
+
+Player One Wins Round
+    Play Player Vs Player Round    k    s
+
+Player Two Wins Round
+    Play Player Vs Player Round    k    p
+
+Players Tie
+    Play Player Vs Player Round    k    k
+
+Play Player Vs Player Round
+    [Arguments]    ${first_move}    ${second_move}
+    &{moves}=    Create Dictionary    ekan_siirto=${first_move}    tokan_siirto=${second_move}
+    POST On Session    game    /siirto    data=${moves}
+
+Game Should Continue
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    move-form
+    Should Not Contain    ${response.text}    game-over-note
+
+Game Should End With Winner
+    [Arguments]    ${winner}
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    ${winner} voitti pelin!
+    Should Contain    ${response.text}    game-over-note
+    Should Not Contain    ${response.text}    move-form

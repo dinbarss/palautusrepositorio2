@@ -99,8 +99,8 @@
 - `Tekoaly` is the cyclic basic AI and `TekoalyParannettu` is the memory-based
   AI. `Tuomari` is the scoring authority for ties and both players' wins.
 - Preserve `k`, `p`, and `s` as the valid move values throughout the project.
-- A game ends as soon as either player reaches five wins; ties do not count
-  toward the target.
+- A game ends when either player has at least three wins and leads by at least
+  two wins; ties do not count toward the target.
 - `kps_parempi_tekoaly.py` contains an older, standalone implementation of the
   memory-AI game mode. Prefer the existing `KiviPaperiSakset`/`KPSTekoaly`
   inheritance and factory path over duplicating or extending that standalone

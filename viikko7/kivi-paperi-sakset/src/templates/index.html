@@ -69,7 +69,7 @@
           {% endif %}
 
           {% if peli.peli.peli_paattynyt %}
-            <p class="game-over-note">Peli päättyi viiteen voittoon.</p>
+            <p class="game-over-note">Voittaja saavutti vähintään kolme voittoa ja kahden voiton johdon.</p>
           {% else %}
             <form action="{{ url_for('pelaa_kierros') }}" method="post" class="move-form">
               <fieldset>

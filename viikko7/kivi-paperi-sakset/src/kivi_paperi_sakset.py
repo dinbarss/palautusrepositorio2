@@ -49,9 +49,15 @@ class KiviPaperiSakset(ABC):
 
     @property
     def voittaja(self) -> str | None:
-        if self._tuomari.ekan_pisteet >= 5:
+        if (
+            self._tuomari.ekan_pisteet >= 3
+            and self._tuomari.ekan_pisteet - self._tuomari.tokan_pisteet >= 2
+        ):
             return "Pelaaja 1"
-        if self._tuomari.tokan_pisteet >= 5:
+        if (
+            self._tuomari.tokan_pisteet >= 3
+            and self._tuomari.tokan_pisteet - self._tuomari.ekan_pisteet >= 2
+        ):
             return "Pelaaja 2"
         return None
 
