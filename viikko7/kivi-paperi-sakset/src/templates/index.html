@@ -52,6 +52,13 @@
 
           {% if peli.kierroksen_tulos %}
             <div class="round-result" role="status">
+              {% if peli.peli.peli_paattynyt and peli.pelimuoto != "a" %}
+                {% if peli.peli.voittaja == "Pelaaja 1" %}
+                  <span class="result-face" role="img" aria-label="Voitit pelin">🙂</span>
+                {% else %}
+                  <span class="result-face" role="img" aria-label="Hävisit pelin">🙁</span>
+                {% endif %}
+              {% endif %}
               <strong>{{ peli.kierroksen_tulos }}</strong>
               <span>
                 Pelaaja 1: {{ siirrot[peli.ekan_siirto] }} ·
@@ -61,35 +68,39 @@
             </div>
           {% endif %}
 
-          <form action="{{ url_for('pelaa_kierros') }}" method="post" class="move-form">
-            <fieldset>
-              <legend>Pelaaja 1 — valitse siirto</legend>
-              <div class="move-options">
-                {% for arvo, nimi in siirrot.items() %}
-                  <label class="move-option">
-                    <input type="radio" name="ekan_siirto" value="{{ arvo }}" required>
-                    <span>{{ nimi }}</span>
-                  </label>
-                {% endfor %}
-              </div>
-            </fieldset>
-
-            {% if peli.pelimuoto == "a" %}
+          {% if peli.peli.peli_paattynyt %}
+            <p class="game-over-note">Peli päättyi viiteen voittoon.</p>
+          {% else %}
+            <form action="{{ url_for('pelaa_kierros') }}" method="post" class="move-form">
               <fieldset>
-                <legend>Pelaaja 2 — valitse siirto</legend>
+                <legend>Pelaaja 1 — valitse siirto</legend>
                 <div class="move-options">
                   {% for arvo, nimi in siirrot.items() %}
                     <label class="move-option">
-                      <input type="radio" name="tokan_siirto" value="{{ arvo }}" required>
+                      <input type="radio" name="ekan_siirto" value="{{ arvo }}" required>
                       <span>{{ nimi }}</span>
                     </label>
                   {% endfor %}
                 </div>
               </fieldset>
-            {% endif %}
 
-            <button class="button button-primary" type="submit">Pelaa kierros</button>
-          </form>
+              {% if peli.pelimuoto == "a" %}
+                <fieldset>
+                  <legend>Pelaaja 2 — valitse siirto</legend>
+                  <div class="move-options">
+                    {% for arvo, nimi in siirrot.items() %}
+                      <label class="move-option">
+                        <input type="radio" name="tokan_siirto" value="{{ arvo }}" required>
+                        <span>{{ nimi }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                </fieldset>
+              {% endif %}
+
+              <button class="button button-primary" type="submit">Pelaa kierros</button>
+            </form>
+          {% endif %}
         </section>
       {% else %}
         <section class="panel welcome-panel" aria-labelledby="valitse-peli">

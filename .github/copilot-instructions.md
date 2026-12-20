@@ -41,11 +41,15 @@
     `uv run python src/index.py`; it fetches NHL player data from the configured
     URL and prints query results.
 - Week 7's `kivi-paperi-sakset` project:
-  - It requires Python 3.14 and uses Flask for the browser UI.
+  - It requires Python 3.14, uses Flask for the UI, and Robot Framework with
+    RequestsLibrary for integration tests.
   - From `viikko7/kivi-paperi-sakset/`, sync with `uv sync`.
   - Run the command-line game with `uv run python src/index.py`.
   - Run the web UI with `uv run python src/web_index.py` (port 5001).
-  - This project currently has no test suite or lint command.
+  - Run Robot tests with `uv run robot src/tests`; the suite starts its own
+    test server on port 5002. Run one test with
+    `uv run robot --test "Player Vs Player Round Updates Score" src/tests/game.robot`.
+  - No lint command is defined.
 - Python unit tests are executed with `uv run pytest`.
 - No lint configuration or build command is defined.
 
@@ -95,6 +99,8 @@
 - `Tekoaly` is the cyclic basic AI and `TekoalyParannettu` is the memory-based
   AI. `Tuomari` is the scoring authority for ties and both players' wins.
 - Preserve `k`, `p`, and `s` as the valid move values throughout the project.
+- A game ends as soon as either player reaches five wins; ties do not count
+  toward the target.
 - `kps_parempi_tekoaly.py` contains an older, standalone implementation of the
   memory-AI game mode. Prefer the existing `KiviPaperiSakset`/`KPSTekoaly`
   inheritance and factory path over duplicating or extending that standalone

@@ -86,6 +86,8 @@ def pelaa_kierros():
     if aktiivinen is None:
         flash("Aloita ensin uusi peli.")
         return redirect(url_for("etusivu"))
+    if aktiivinen.peli.peli_paattynyt:
+        return redirect(url_for("etusivu"))
 
     ekan_siirto = request.form.get("ekan_siirto")
     tokan_siirto = request.form.get("tokan_siirto")
@@ -114,7 +116,12 @@ def pelaa_kierros():
         tuomari.tokan_pisteet,
         tuomari.tasapelit,
     )
-    if pisteet_jalkeen[2] > pisteet_ennen[2]:
+    if aktiivinen.peli.peli_paattynyt:
+        voittaja = aktiivinen.peli.voittaja
+        if voittaja == "Pelaaja 2" and aktiivinen.pelimuoto != "a":
+            voittaja = "Tietokone"
+        aktiivinen.kierroksen_tulos = f"{voittaja} voitti pelin viidellä voitolla!"
+    elif pisteet_jalkeen[2] > pisteet_ennen[2]:
         aktiivinen.kierroksen_tulos = "Tasapeli"
     elif pisteet_jalkeen[0] > pisteet_ennen[0]:
         aktiivinen.kierroksen_tulos = "Pelaaja 1 voitti kierroksen"

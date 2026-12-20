@@ -17,15 +17,19 @@ class KiviPaperiSakset(ABC):
                 break
             self._tulosta_toisen_siirto(tokan_siirto)
             print(self._tuomari)
+            if self.peli_paattynyt:
+                break
             ekan_siirto = self._ensimmaisen_siirto()
 
+        if self.voittaja is not None:
+            print(f"{self.voittaja} voitti pelin!")
         print("Kiitos!")
         print(self._tuomari)
 
     def pelaa_kierros(
         self, ekan_siirto: str, tokan_siirto: str | None = None
     ) -> str | None:
-        if not self._onko_ok_siirto(ekan_siirto):
+        if self.peli_paattynyt or not self._onko_ok_siirto(ekan_siirto):
             return None
 
         tokan_siirto = self._toisen_siirto(ekan_siirto, tokan_siirto)
@@ -38,6 +42,18 @@ class KiviPaperiSakset(ABC):
     @property
     def tuomari(self) -> Tuomari:
         return self._tuomari
+
+    @property
+    def peli_paattynyt(self) -> bool:
+        return self.voittaja is not None
+
+    @property
+    def voittaja(self) -> str | None:
+        if self._tuomari.ekan_pisteet >= 5:
+            return "Pelaaja 1"
+        if self._tuomari.tokan_pisteet >= 5:
+            return "Pelaaja 2"
+        return None
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")

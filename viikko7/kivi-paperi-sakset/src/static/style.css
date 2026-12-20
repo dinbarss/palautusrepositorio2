@@ -186,9 +186,20 @@ h2 {
   background: #f3f6f2;
 }
 
+.result-face {
+  font-size: 2rem;
+  line-height: 1;
+}
+
 .round-result span {
   color: #64766d;
   font-size: 0.9rem;
+}
+
+.game-over-note {
+  margin: 1rem 0 0;
+  color: #64766d;
+  text-align: center;
 }
 
 .move-form {
